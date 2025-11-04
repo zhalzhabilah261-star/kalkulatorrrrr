@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Pecahan</title>
+    <style>
+        /* CSS akan dimasukkan di sini */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+        }
+
+        .calculator {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .fraction-input {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .fraction-input label {
+            width: 70px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .fraction-parts {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .fraction-parts input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            margin: 0 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .fraction-parts span {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .operators {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .operators button {
+            padding: 10px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            transition: background-color 0.3s;
+        }
+
+        .operators button:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            background-color: #e2ffe8;
+            text-align: center;
+        }
+
+        .result p {
+            margin: 0;
+            font-size: 20px;
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h2>Kalkulator Pecahan 📐</h2>
+
+        <div class="fraction-input">
+            <label for="num1_pembilang">Pecahan 1:</label>
+            <div class="fraction-parts">
+                <input type="number" id="num1_pembilang" placeholder="Pembilang" value="1">
+                <span>/</span>
+                <input type="number" id="num1_penyebut" placeholder="Penyebut" value="2">
+            </div>
+        </div>
+
+        <div class="fraction-input">
+            <label for="num2_pembilang">Pecahan 2:</label>
+            <div class="fraction-parts">
+                <input type="number" id="num2_pembilang" placeholder="Pembilang" value="3">
+                <span>/</span>
+                <input type="number" id="num2_penyebut" placeholder="Penyebut" value="4">
+            </div>
+        </div>
+
+        <div class="operators">
+            <button onclick="calculate('+')">+</button>
+            <button onclick="calculate('-')">-</button>
+            <button onclick="calculate('*')">×</button>
+            <button onclick="calculate('/')">÷</button>
+        </div>
+
+        <div class="result">
+            <p>Hasil: <span id="result_display">0/1</span></p>
+        </div>
+    </div>
+
+    <script>
+        /* JavaScript akan dimasukkan di sini */
+        // Fungsi untuk mencari Faktor Pembagi Terbesar (FPB) atau Greatest Common Divisor (GCD)
+        function gcd(a, b) {
+            return b ? gcd(b, a % b) : a;
+        }
+
+        // Fungsi untuk menyederhanakan pecahan
+        function simplify(numerator, denominator) {
+            if (denominator === 0) {
+                return "ERROR";
+            }
+            if (numerator === 0) {
+                return "0/1";
+            }
+
+            // Pastikan penyebut selalu positif
+            if (denominator < 0) {
+                numerator = -numerator;
+                denominator = -denominator;
+            }
+
+            const commonDivisor = gcd(Math.abs(numerator), denominator);
+            const simplifiedNum = numerator / commonDivisor;
+            const simplifiedDen = denominator / commonDivisor;
+
+            return `${simplifiedNum}/${simplifiedDen}`;
+        }
+
+        // Fungsi utama untuk melakukan perhitungan
+        function calculate(operator) {
+            // Ambil nilai dari input
+            const n1 = parseInt(document.getElementById('num1_pembilang').value);
+            const d1 = parseInt(document.getElementById('num1_penyebut').value);
+            const n2 = parseInt(document.getElementById('num2_pembilang').value);
+            const d2 = parseInt(document.getElementById('num2_penyebut').value);
+
+            let resultNum, resultDen;
+
+            // Validasi Input
+            if (isNaN(n1) || isNaN(d1) || isNaN(n2) || isNaN(d2) || d1 === 0 || d2 === 0) {
+                document.getElementById('result_display').textContent = "Input tidak valid atau penyebut nol!";
+                return;
+            }
+
+            switch (operator) {
+                case '+':
+                    // Penjumlahan: (n1*d2 + n2*d1) / (d1*d2)
+                    resultNum = (n1 * d2) + (n2 * d1);
+                    resultDen = d1 * d2;
+                    break;
+                case '-':
+                    // Pengurangan: (n1*d2 - n2*d1) / (d1*d2)
+                    resultNum = (n1 * d2) - (n2 * d1);
+                    resultDen = d1 * d2;
+                    break;
+                case '*':
+                    // Perkalian: (n1*n2) / (d1*d2)
+                    resultNum = n1 * n2;
+                    resultDen = d1 * d2;
+                    break;
+                case '/':
+                    // Pembagian: (n1*d2) / (d2*n2) -> n1/d1 * d2/n2
+                    // Perhatikan bahwa n2 (pembilang pecahan kedua) tidak boleh nol untuk pembagian.
+                    if (n2 === 0) {
+                        document.getElementById('result_display').textContent = "Pembagian dengan nol tidak diizinkan!";
+                        return;
+                    }
+                    resultNum = n1 * d2;
+                    resultDen = d1 * n2;
+                    break;
+                default:
+                    document.getElementById('result_display').textContent = "Operator tidak valid!";
+                    return;
+            }
+
+            // Tampilkan hasil yang sudah disederhanakan
+            const finalResult = simplify(resultNum, resultDen);
+            document.getElementById('result_display').textContent = finalResult;
+
+            // (Opsional) Tampilkan hasil desimal juga
+            // const decimalResult = resultNum / resultDen;
+            // console.log(Hasil Desimal: ${decimalResult});
+        }
+    </script>
+</body>
+</html>
